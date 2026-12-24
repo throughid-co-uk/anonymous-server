@@ -6,8 +6,6 @@ import com.makefire.anonymous.rest.dto.response.board.BoardResponse;
 import lombok.*;
 import org.springframework.util.Assert;
 
-import javax.persistence.GeneratedValue;
-import javax.validation.constraints.NotNull;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
