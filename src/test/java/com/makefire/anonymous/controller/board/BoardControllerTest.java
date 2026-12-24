@@ -1,6 +1,5 @@
 package com.makefire.anonymous.controller.board;
 
-import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import com.makefire.anonymous.rest.dto.request.board.BoardRequest;
 import com.makefire.anonymous.rest.dto.response.board.BoardResponse;
@@ -11,7 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.result.JsonPathResultMatchers;
@@ -34,12 +33,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * 2022-03-03  kjho94    최초 생성
  * ---------------------------------
  */
+@org.springframework.context.annotation.Import(com.makefire.anonymous.config.security.SecurityConfig.class)
 public class BoardControllerTest extends ControllerTestSupport {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private BoardService boardService;
 
     @BeforeEach
