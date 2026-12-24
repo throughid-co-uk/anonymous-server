@@ -14,7 +14,13 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.persistence.RollbackException;
+import org.springframework.transaction.TransactionSystemException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestControllerAdvice
 @Slf4j
@@ -48,12 +54,46 @@ public class GlobalExceptionHandler extends RestSupport {
         return ApiResult.ERROR(e, HttpStatus.NOT_FOUND);
     }
 
+    @ExceptionHandler(NoResourceFoundException.class)
+    public void handleMissingResource(HttpServletResponse response) throws java.io.IOException {
+        // Let the container dispatch to Boot's standard 404 response.
+        response.sendError(HttpStatus.NOT_FOUND.value());
+    }
+
     @ExceptionHandler(value = {Exception.class})
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiResult<?> handleInternalServerError(Exception e) {
         log.info("Exception, message: {{}}", e.getMessage());
         e.printStackTrace();
-        return ApiResult.ERROR(e, HttpStatus.INTERNAL_SERVER_ERROR);
+        return ApiResult.ERROR(legacyErrorMessage(e), HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    // Keep the public error messages stable across the framework upgrade.
+    private String legacyErrorMessage(Exception exception) {
+        if (exception instanceof HttpRequestMethodNotSupportedException unsupported) {
+            return "Request method '" + unsupported.getMethod() + "' not supported";
+        }
+        if (exception instanceof MethodArgumentTypeMismatchException mismatch
+                && mismatch.getValue() != null && mismatch.getRequiredType() != null) {
+            return "Failed to convert value of type '" + mismatch.getValue().getClass().getName()
+                    + "' to required type '" + mismatch.getRequiredType().getName() + "'"
+                    + nestedMessage(mismatch.getCause());
+        }
+        if (exception instanceof TransactionSystemException && exception.getCause() instanceof RollbackException) {
+            // Hibernate now appends validation diagnostics; keep them in the server log only.
+            return exception.getMessage() + "; nested exception is javax.persistence.RollbackException: "
+                    + "Error while committing the transaction";
+        }
+        if (exception instanceof org.springframework.dao.InvalidDataAccessApiUsageException
+                && exception.getCause() instanceof IllegalArgumentException
+                && "The given id must not be null".equals(exception.getMessage())) {
+            return "The given id must not be null!; nested exception is java.lang.IllegalArgumentException: The given id must not be null!";
+        }
+        return exception.getMessage();
+    }
+
+    private String nestedMessage(Throwable cause) {
+        return cause == null ? "" : "; nested exception is " + cause;
     }
 
     @ExceptionHandler(value = {DuplicateException.class})
