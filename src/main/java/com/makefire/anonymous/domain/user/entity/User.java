@@ -6,8 +6,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import javax.persistence.Entity;
-import javax.persistence.Table;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 
 /**
  * packageName : com.makefire.anonymous
@@ -20,7 +20,7 @@ import javax.persistence.Table;
  * 22-01-15 최푸름
  * ---------------------------------
  */
-@Table(name = "user")
+@Table(name = "`user`")
 @Getter
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
