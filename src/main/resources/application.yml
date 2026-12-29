@@ -4,3 +4,10 @@ spring:
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher
+  jackson:
+    use-jackson2-defaults: true
+    serialization:
+      indent-output: false
+    deserialization:
+      fail-on-null-for-primitives: false
+      fail-on-trailing-tokens: false
